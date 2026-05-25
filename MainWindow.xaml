@@ -1,0 +1,192 @@
+﻿<Window x:Class="NumericalIntegrationLab.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Численное интегрирование"
+        Width="1180"
+        Height="760"
+        MinWidth="980"
+        MinHeight="640"
+        FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,12,0,4" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Margin" Value="0,12,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#F4F7F9">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="365" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Margin="18"
+                Padding="18"
+                Background="White"
+                BorderBrush="#D6DEE8"
+                BorderThickness="1"
+                CornerRadius="6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Параметры"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="#111827" />
+
+                    <TextBlock Text="Метод" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox x:Name="MethodComboBox"
+                              MinHeight="34"
+                              Padding="8,5"
+                              SelectedIndex="0"
+                              SelectionChanged="MethodComboBox_SelectionChanged">
+                        <ComboBoxItem Content="Прямоугольники: левый, средний, правый" />
+                        <ComboBoxItem Content="Метод трапеций" />
+                        <ComboBoxItem Content="Метод Симпсона" />
+                        <ComboBoxItem Content="Метод кубических сплайнов" />
+                        <ComboBoxItem Content="Монте-Карло: классический" />
+                        <ComboBoxItem Content="Монте-Карло: геометрический" />
+                        <ComboBoxItem Content="Квадратура Гаусса" />
+                        <ComboBoxItem Content="Квадратура Чебышева" />
+                    </ComboBox>
+
+                    <TextBlock Text="f(x) через NCalc" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox x:Name="FunctionTextBox"
+                             Text="Exp(-Pow(x, 2))" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="a" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="AValueTextBox" Text="0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="b" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="BValueTextBox" Text="1" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel x:Name="IntervalsPanel">
+                        <TextBlock Text="n для составных методов" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="IntervalsTextBox" Text="20" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="SamplesPanel">
+                        <TextBlock Text="Точки Монте-Карло" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="SamplesTextBox" Text="50000" />
+                    </StackPanel>
+
+                    <Grid x:Name="QuadraturePanel">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel x:Name="GaussDegreePanel" Grid.Column="0">
+                            <TextBlock Text="Степень Гаусса" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="GaussDegreeTextBox" Text="5" />
+                        </StackPanel>
+                        <StackPanel x:Name="ChebyshevDegreePanel" Grid.Column="2">
+                            <TextBlock Text="Степень Чебышева" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox x:Name="ChebyshevDegreeTextBox" Text="5" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel x:Name="SeedPanel">
+                        <TextBlock Text="Seed" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="SeedTextBox" Text="2026" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="CalculateButton"
+                                Content="Рассчитать"
+                                Background="#2563EB"
+                                BorderBrush="#1D4ED8"
+                                Foreground="White"
+                                Click="CalculateButton_Click" />
+                        <Button x:Name="ExampleButton"
+                                Content="Пример"
+                                Background="#E2E8F0"
+                                BorderBrush="#CBD5E1"
+                                Foreground="#0F172A"
+                                Click="ExampleButton_Click" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="StatusTextBlock"
+                               Margin="0,16,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="#B45309" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="0,18,18,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Результаты"
+                       Margin="0,0,0,12"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Foreground="#111827" />
+
+            <Border Grid.Row="1"
+                    Background="White"
+                    BorderBrush="#D6DEE8"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                <DataGrid x:Name="ResultsGrid"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          IsReadOnly="True"
+                          GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column"
+                          RowHeight="38"
+                          AlternatingRowBackground="#F8FAFC"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Метод"
+                                            Binding="{Binding Method}"
+                                            Width="2*" />
+                        <DataGridTextColumn Header="Значение"
+                                            Binding="{Binding Value}"
+                                            Width="1.4*" />
+                        <DataGridTextColumn Header="Параметры"
+                                            Binding="{Binding Parameters}"
+                                            Width="1.4*" />
+                        <DataGridTextColumn Header="Формула"
+                                            Binding="{Binding Formula}"
+                                            Width="2.4*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
